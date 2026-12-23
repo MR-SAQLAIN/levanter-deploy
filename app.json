@@ -2,7 +2,7 @@
   "name": "LEVANTER-BOT BY MR SAQLAIN",
   "description": "Levanter Bot Deployment",
   "keywords": ["nodejs", "MR SAQLAIN"],
-  "repository": "https://github.com/MR-SAQLAIN/levanter-deploy1",
+  "repository": "https://github.com/MR-SAQLAIN/levanter-deploy",
   "success_url": "/",
   "stack": "container",
   "env": {
