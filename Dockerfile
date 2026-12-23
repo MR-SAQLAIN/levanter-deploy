@@ -6,7 +6,9 @@ WORKDIR /app
 COPY myplugins /myplugins
 
 RUN git clone https://github.com/lyfe00011/levanter.git .
+RUN rm -rf .git
 RUN cp /myplugins/*.js plugins/
+RUN grep -n "SAFE VARS" plugins/vars.js
 
 RUN yarn install
-CMD ["node", "index.js"]
+CMD ["sh", "-c", "cp /myplugins/*.js plugins/ && node index.js"]
