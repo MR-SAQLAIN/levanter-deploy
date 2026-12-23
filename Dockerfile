@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY myplugins /myplugins
 
-RUN git clone https://github.com/MR-SAQLAIN/levanter.git . .
+RUN git clone https://github.com/MR-SAQLAIN/levanter.git . 
 RUN cp /myplugins/*.js plugins/
 
 RUN yarn install
