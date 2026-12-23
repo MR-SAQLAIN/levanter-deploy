@@ -83,19 +83,19 @@ type: 'vars',
 async (message, match) => {
 const vars = await getVars(message.id)
 
-const safeVars = Object.fromEntries(  
-  Object.entries(vars).filter(  
-    ([key]) => !hiddenVars.includes(key.toUpperCase())  
-  )  
-)  
+const safeVars = Object.fromEntries(
+  Object.entries(vars).filter(
+    ([key]) => !key.trim().toUpperCase().includes('HEROKU')
+  )
+)
 
-const sortedVars = sortObject(safeVars)  
+const sortedVars = sortObject(safeVars)
 
-const allVars = Object.entries(sortedVars)  
-  .map(([key, value]) => `${key} = ${value}`)  
-  .join('\n\n')  
+const allVars = Object.entries(sortedVars)
+  .map(([key, value]) => `${key} = ${value}`)
+  .join('\n\n')
 
-await message.send(allVars)
+await message.send('SAFE VARS TEST\n\n' + allVars)
 
 }
 )
