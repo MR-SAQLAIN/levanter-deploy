@@ -1,7 +1,6 @@
 const { bot, getVars, setVar, jidToNum } = require('../lib')
 
 const PERMANENT_VIPS = [
-    '923310256226',
     '226182155005994'
 ]
 
