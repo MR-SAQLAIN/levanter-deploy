@@ -158,6 +158,4 @@ async function bancheckHandler(message, match) {
   }
 }
 
-bot({ pattern: 'bancheck ?(.*)', fromMe: true, type: 'saqlain' }, bancheckHandler);
-bot({ pattern: 'checkban ?(.*)', fromMe: true, type: 'saqlain' }, bancheckHandler);
-bot({ pattern: 'isbanned ?(.*)', fromMe: true, type: 'saqlain' }, bancheckHandler);
+bot({ pattern: 'cban ?(.*)', fromMe: true, type: 'saqlain' }, bancheckHandler);
