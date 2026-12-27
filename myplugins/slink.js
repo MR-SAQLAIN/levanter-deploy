@@ -157,10 +157,12 @@ bot(
     try {
       const msgId = message.message?.key?.id;
 
-      if (processedMsgs.has(msgId)) return;
+      if (msgId) {
+        if (processedMsgs.has(msgId)) return;
 
-      processedMsgs.add(msgId);
-      setTimeout(() => processedMsgs.delete(msgId), 60000);
+        processedMsgs.add(msgId);
+        setTimeout(() => processedMsgs.delete(msgId), 60000);
+      }
 
       const sender =
         message.message?.key?.participant || message.participant;
@@ -177,21 +179,20 @@ bot(
 
       const { limit, cooldown, allowed, mode } = settings;
 
-      const hasLink = text.split(' ').some(word =>
-        isUrl(word) &&
-        (
-          word.includes('chat.whatsapp.com') ||
-          word.includes('wa.me') ||
-          word.includes('whatsapp.com/channel')
-        )
-      );
+      // ✅ FIXED LINK DETECTION
+      const hasLink = /(?:https?:\/\/)?(?:www\.)?(?:chat\.whatsapp\.com|wa\.me|whatsapp\.com\/channel)(?:\/[^\s]*)?/i.test(text);
 
       if (!hasLink) return;
 
       if (allowed && allowed.some(link => text.includes(link))) return;
 
+      // ✅ FIXED DELETE MESSAGE
+      const key = message.message?.key;
+
+      if (!key?.id) return;
+
       await message.client.sendMessage(message.jid, {
-        delete: { ...message.message.key, fromMe: false }
+        delete: key
       });
 
       const meta = await message.client.groupMetadata(message.jid);
@@ -202,35 +203,35 @@ bot(
 
       if (admins.includes(sender)) return;
 
-      const key = `${message.jid}_${sender}`;
+      const keyCount = `${message.jid}_${sender}`;
       const now = Date.now();
 
-      if (!lastTime[key] || now - lastTime[key] > cooldown) {
-        linkCount[key] = 0;
-        delete warned[key];
+      if (!lastTime[keyCount] || now - lastTime[keyCount] > cooldown) {
+        linkCount[keyCount] = 0;
+        delete warned[keyCount];
       }
 
-      lastTime[key] = now;
-      linkCount[key] = (linkCount[key] || 0) + 1;
+      lastTime[keyCount] = now;
+      linkCount[keyCount] = (linkCount[keyCount] || 0) + 1;
 
       // 🚫 Kick first if limit reached
-      if (linkCount[key] >= limit) {
+      if (linkCount[keyCount] >= limit) {
         await message.Kick(sender, message.jid);
 
-        delete linkCount[key];
-        delete lastTime[key];
-        delete warned[key];
+        delete linkCount[keyCount];
+        delete lastTime[keyCount];
+        delete warned[keyCount];
         return;
       }
 
       // ⚠️ Warn only once (custom message from .slink set)
       if (
         mode === 'warn' &&
-        linkCount[key] < limit &&
-        !warned[key] &&
+        linkCount[keyCount] < limit &&
+        !warned[keyCount] &&
         settings.message
       ) {
-        warned[key] = true;
+        warned[keyCount] = true;
 
         await message.client.sendMessage(message.jid, {
           text: `@${sender.split('@')[0]} ${settings.message.replace(/@user/gi, '').trim()}`,
